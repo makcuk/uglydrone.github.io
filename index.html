@@ -361,6 +361,26 @@
       </header>
       <main>
         <div class="blog-feed">
+      <article class="card post-card" aria-labelledby="title-08252026">
+        <header class="post-header">
+          <h2 id="title-08252026" class="post-title">
+            <a href="posts/08252026.html" class="post-title-link">MANET, Swarm and other fancy words</a>
+          </h2>
+          <div class="post-meta">2026-08-25</div>
+        </header>
+        <div class="textbox post-preview">
+          <p>Building a drone swarm is hard enough when you are focusing on flight dynamics, coordination algorithms, and payload hardware. But as soon as multiple vehicles take to the air, water, or ground, communications quickly become another problem that needs to be solved.</p>
+<p>Traditional setups often rely on a ground station acting as a central communications point, fixed network infrastructure, or centralized service discovery. That works well while every vehicle has a reliable path back to the infrastructure. Once terrain, distance, interference, or mobility breaks that path, however, otherwise healthy vehicles can become isolated from the rest of the system.</p>
+<p><strong>UglyMesh</strong> was created to address this problem by turning small, standard OpenWrt routers carried by each vehicle into a self-configuring mobile ad-hoc network (MANET).</p>
+<p>Instead of depending on an Internet connection or central controller, UglyMesh builds a decentralized peer-to-peer data network between participating nodes. As vehicles move, disappear behind terrain, or spread over a large area, traffic can be forwarded through other nodes that remain within radio range.</p>
+<p>Each node also creates its own deterministic network configuration, so there is no central DHCP server or address-management service that the entire network depends on.</p>
+<p>One particularly useful UglyMesh feature is distributed DNS-based service discovery.</p>
+<p>When a new node joins the MANET, its network and DNS namespace become discoverable by the rest of the mesh. Applications can therefore reach resources using names such as:</p>
+<p><code>camera1.drone-03.manet</code></p>
+        </div>
+        <a href="posts/08252026.html" class="read-more-btn">Read More →</a>
+      </article>
+    
       <article class="card post-card" aria-labelledby="title-061020261">
         <header class="post-header">
           <h2 id="title-061020261" class="post-title">

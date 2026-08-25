@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MANET, Swarm and other fancy words — UglyDrone Rugged & Modular Drone Blog</title>
+    <link rel="icon" type="image/x-icon" href="../assets/favicon.ico" />
+    <meta name="description" content="Building a drone swarm is hard enough when you are focusing on flight dynamics, coordination algorithms, and payload hardware. But as soon as multiple vehicles..." />
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://uglydrone.com/posts/08252026.html" />
+    <meta property="og:title" content="MANET, Swarm and other fancy words — UglyDrone Rugged & Modular Drone Blog" />
+    <meta property="og:description" content="Building a drone swarm is hard enough when you are focusing on flight dynamics, coordination algorithms, and payload hardware. But as soon as multiple vehicles..." />
+    <meta property="og:image" content="https://uglydrone.com/assets/ip_mesh.svg" />
+    <meta property="og:site_name" content="UglyDrone" />
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://uglydrone.com/posts/08252026.html" />
+    <meta name="twitter:title" content="MANET, Swarm and other fancy words — UglyDrone Rugged & Modular Drone Blog" />
+    <meta name="twitter:description" content="Building a drone swarm is hard enough when you are focusing on flight dynamics, coordination algorithms, and payload hardware. But as soon as multiple vehicles..." />
+    <meta name="twitter:image" content="https://uglydrone.com/assets/ip_mesh.svg" />
+    <style>
+      :root{
+        --bg: #ffffff;
+        --fg: #0f172a;
+        --muted: #475569;
+        --card: #f8fafc;
+        --accent: #0ea5e9;
+        --border: #e2e8f0;
+        --shadow: 0 10px 30px rgba(2,6,23,.06), 0 2px 8px rgba(2,6,23,.04);
+      }
+      /* Dark theme variables */
+      :root[data-theme="dark"]{
+        --bg: #0b0f1a;     /* near-black blue */
+        --fg: #e6edf3;     /* light slate */
+        --muted: #9aa4b2;
+        --card: #121827;
+        --accent: #38bdf8;
+        --border: #1f2937;
+        --shadow: 0 10px 30px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.25);
+      }
+      /* Respect system preference if user hasn't chosen */
+      @media (prefers-color-scheme: dark){
+        :root[data-theme="auto"]{
+          --bg: #0b0f1a;
+          --fg: #e6edf3;
+          --muted: #9aa4b2;
+          --card: #121827;
+          --accent: #38bdf8;
+          --border: #1f2937;
+          --shadow: 0 10px 30px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.25);
+        }
+      }
+      *{box-sizing:border-box}
+      html,body{height:100%}
+      body{
+        margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+        color:var(--fg); background:var(--bg);
+        display:flex; flex-direction:column;
+        transition: background .25s ease, color .25s ease;
+      }
+      .container{max-width:900px; margin:0 auto; padding:48px 20px 20px}
+      header{display:flex; flex-direction:column; align-items:center; justify-content:center; padding-top:20px; position:relative}
+      .logo-wrap{display:grid; place-items:center;}
+      .logo{width:min(320px, 70vw); height:auto; display:block; filter: drop-shadow(0 6px 12px rgba(0,0,0,.12));}
+      .theme-toggle{
+        position:absolute; right:10px; top:10px;
+        background:var(--card); border:1px solid var(--border); color:var(--fg);
+        border-radius:999px; padding:8px 12px; cursor:pointer; font-size:.9rem;
+        box-shadow: var(--shadow);
+      }
+      .card{
+        background:var(--card); border:1px solid var(--border); border-radius:20px; padding:28px; box-shadow:var(--shadow);
+      }
+      .title{font-size:clamp(28px, 4vw, 40px); font-weight:800; letter-spacing:-.02em; text-align:center; margin:10px 0 6px}
+      .subtitle{color:var(--muted); text-align:center; margin:0 0 14px}
+      
+      /* Navigation styles */
+      .nav-bar{
+        display:flex; justify-content:center; gap:12px; margin:16px 0 24px; width:100%; max-width:420px;
+      }
+      .nav-link{
+        flex:1; text-align:center; padding:8px 16px; border-radius:999px; font-weight:600; font-size:.95rem;
+        color:var(--muted); border:1px solid transparent; transition:all .2s ease;
+      }
+      .nav-link:hover{
+        color:var(--fg); text-decoration:none; background:var(--card); border-color:var(--border);
+      }
+      .nav-link.active{
+        color:var(--bg); background:var(--fg);
+      }
+      
+      main{display:grid; gap:28px; margin-top:10px}
+      .textbox{line-height:1.7; font-size:1rem}
+      footer{margin-top:auto; border-top:1px solid var(--border); background:var(--card)}
+      .footer-inner{max-width:900px; margin:0 auto; padding:26px 20px; display:grid; gap:12px}
+      .contact-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px}
+      .contact-item{background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:var(--shadow); color:var(--fg)}
+      .label{font-weight:700; margin-bottom:6px}
+      a{color:var(--accent); text-decoration:none}
+      a:hover{text-decoration:underline}
+      .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+      
+      /* Blog specific styles */
+      .blog-feed{display:grid; gap:28px;}
+      .post-card{margin-bottom:0;}
+      .post-title-link{color:var(--fg); transition:color 0.2s ease;}
+      .post-title-link:hover{color:var(--accent); text-decoration:none;}
+      .post-header{margin-bottom:18px;}
+      .post-title{font-size:clamp(22px, 3vw, 30px); font-weight:800; letter-spacing:-.02em; margin:0 0 6px 0;}
+      .post-meta{font-size:.9rem; color:var(--muted); font-weight:500;}
+      .read-more-btn{
+        display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:.95rem; margin-top:14px;
+        color:var(--accent); transition:transform .2s ease;
+      }
+      .read-more-btn:hover{
+        text-decoration:underline; transform:translateX(3px);
+      }
+      .back-link{
+        display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:.95rem; margin-bottom:20px;
+        color:var(--muted); transition:color .2s ease;
+      }
+      .back-link:hover{
+        color:var(--fg); text-decoration:none;
+      }
+      
+      /* Code Block / Code Styling */
+      pre{
+        background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:18px;
+        overflow-x:auto; margin:20px 0; box-shadow:inset 0 1px 4px rgba(0,0,0,.02);
+      }
+      code{
+        font-family: ui-monospace, SFMono-Regular, SF Pro Mono, Menlo, Monaco, Consolas, monospace;
+        font-size:.9rem; background:rgba(0,0,0,.04); padding:2px 6px; border-radius:6px;
+      }
+      [data-theme="dark"] code{
+        background:rgba(255,255,255,.06);
+      }
+      pre code{
+        background:none; padding:0; border-radius:0; font-size:.875rem;
+      }
+      
+      /* Typography elements inside Markdown content */
+      .post-content h2{font-size:1.6rem; font-weight:700; margin:32px 0 16px 0; border-bottom:1px solid var(--border); padding-bottom:8px;}
+      .post-content h3{font-size:1.25rem; font-weight:700; margin:24px 0 12px 0;}
+      .post-content p{margin:0 0 16px 0;}
+      .post-content blockquote{
+        border-left:4px solid var(--accent); margin:20px 0; padding-left:18px; color:var(--muted); font-style:italic;
+      }
+      
+      /* Product page styles */
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 28px;
+        margin-top: 10px;
+      }
+      .product-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 35px rgba(2,6,23,.1), 0 5px 15px rgba(2,6,23,.06);
+      }
+      .product-card-img-wrap {
+        width: 100%;
+        height: 220px;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 18px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+      }
+      .product-card-img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+      .product-card .product-title {
+        font-size: 1.4rem;
+        margin: 0 0 10px 0;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .product-card .product-desc {
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        flex-grow: 1;
+      }
+      
+      /* Detailed product page */
+      .product-hero {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 40px;
+        align-items: start;
+        margin-bottom: 40px;
+      }
+      @media (max-width: 768px) {
+        .product-hero {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+      }
+      .product-hero-img-wrap {
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: var(--card);
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow);
+      }
+      .product-hero-img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 12px;
+      }
+      .product-hero-info {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .product-tag {
+        display: inline-block;
+        padding: 4px 12px;
+        background: rgba(14, 165, 233, 0.1);
+        color: var(--accent);
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        width: fit-content;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .btn-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        text-decoration: none !important;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+      }
+      .btn-primary {
+        background: var(--fg);
+        color: var(--bg);
+        border: 1px solid var(--fg);
+      }
+      .btn-primary:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+      .btn-secondary {
+        background: transparent;
+        color: var(--fg);
+        border: 1px solid var(--border);
+      }
+      .btn-secondary:hover {
+        background: var(--card);
+        border-color: var(--fg);
+      }
+      
+      /* Specifications Table */
+      .spec-table-container {
+        overflow-x: auto;
+        margin: 24px 0;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+      .spec-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.95rem;
+      }
+      .spec-table th, .spec-table td {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .spec-table th {
+        background: var(--card);
+        font-weight: 700;
+      }
+      .spec-table tr:last-child td {
+        border-bottom: none;
+      }
+      .spec-table tr:hover {
+        background: rgba(14, 165, 233, 0.02);
+      }
+      
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+        margin: 24px 0;
+      }
+      .feature-item {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+      .feature-title {
+        font-weight: 700;
+        font-size: 1.15rem;
+        margin-bottom: 10px;
+        color: var(--accent);
+      }
+      .feature-desc {
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header aria-label="UglyDrone logo">
+        <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">Toggle theme</button>
+        <div class="logo-wrap">
+          <img class="logo" src="../assets/logo.png" alt="UglyDrone logo" />
+          <h1 class="title">UGLYDRONE</h1>
+          <p class="subtitle">Rugged • Modular • Ready</p>
+        </div>
+        <nav class="nav-bar">
+          <a href="../index.html" class="nav-link active" id="nav-blog">Blog</a>
+          <a href="../products.html" class="nav-link " id="nav-products">Products</a>
+          <a href="../about.html" class="nav-link " id="nav-about">About</a>
+          <a href="https://github.com/UglyDrone/Drone-Models-3d-print-ready-parts" class="nav-link" id="nav-github" target="_blank" rel="noopener noreferrer">Github</a>
+        </nav>
+      </header>
+      <main>
+        
+      <a href="../index.html" class="back-link">← Back to Blog</a>
+      <article class="card post-content" aria-labelledby="post-title">
+        <header class="post-header">
+          <h1 id="post-title" class="post-title">MANET, Swarm and other fancy words</h1>
+          <div class="post-meta">2026-08-25</div>
+        </header>
+        <div class="textbox">
+          <p>Building a drone swarm is hard enough when you are focusing on flight dynamics, coordination algorithms, and payload hardware. But as soon as multiple vehicles take to the air, water, or ground, communications quickly become another problem that needs to be solved.</p>
+<p>Traditional setups often rely on a ground station acting as a central communications point, fixed network infrastructure, or centralized service discovery. That works well while every vehicle has a reliable path back to the infrastructure. Once terrain, distance, interference, or mobility breaks that path, however, otherwise healthy vehicles can become isolated from the rest of the system.</p>
+<p><strong>UglyMesh</strong> was created to address this problem by turning small, standard OpenWrt routers carried by each vehicle into a self-configuring mobile ad-hoc network (MANET).</p>
+<p>Instead of depending on an Internet connection or central controller, UglyMesh builds a decentralized peer-to-peer data network between participating nodes. As vehicles move, disappear behind terrain, or spread over a large area, traffic can be forwarded through other nodes that remain within radio range.</p>
+<p>Each node also creates its own deterministic network configuration, so there is no central DHCP server or address-management service that the entire network depends on.</p>
+<p>One particularly useful UglyMesh feature is distributed DNS-based service discovery.</p>
+<p>When a new node joins the MANET, its network and DNS namespace become discoverable by the rest of the mesh. Applications can therefore reach resources using names such as:</p>
+<p><code>camera1.drone-03.manet</code></p>
+<p>instead of hardcoding addresses or teaching application software how MANET routing works.</p>
+<p>The goal is simple: applications should see an ordinary IP network. The messy details of radio links, moving nodes, route changes, addressing, and service discovery should remain underneath it.</p>
+<p>You can install the UglyMesh package and let it configure a compatible OpenWrt router <a href="https://github.com/UglyDrone/uglymesh">automatically</a>, or continue reading if you are interested in how the network actually works.</p>
+<h2><strong>What Do We Mean by “Mesh”?</strong></h2>
+<p>The word <em>mesh</em> is overloaded. Different vendors and engineers use it to describe very different technologies, so it is useful to define what we mean first.</p>
+<p>At the bottom of the UglyMesh stack is <strong>IEEE 802.11 mesh networking, originally standardized as <a href="https://standards.ieee.org/ieee/802.11/10548/">802.11s</a></strong>.</p>
+<p>802.11s allows Wi-Fi stations to form a self-configuring, multi-hop Layer 2 network without requiring a traditional access point to sit at the center of the topology.</p>
+<p>For ordinary consumer Wi-Fi, that may already be enough. Many mesh Wi-Fi products essentially use mesh links to extend an Ethernet-like network across several access points.</p>
+<p>For mobile robots and drones, however, we want considerably more control over what happens above that radio layer.</p>
+<p>Take a rest and play with mesh simulator</p>
+<div class="sim-embed-container" style="width: 100%; height: 600px; margin: 24px 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow);">
+  <iframe id="uglymesh-sim-frame" title="MANET & RF Path Simulator" style="width: 100%; height: 100%; border: none;"></iframe>
+  <script>
+    (function() {
+      fetch('https://raw.githubusercontent.com/UglyDrone/uglymesh/refs/heads/main/sim/index.html')
+        .then(function(res) {
+          if (!res.ok) throw new Error('Network response was not ok: ' + res.status);
+          return res.text();
+        })
+        .then(function(html) {
+          var frame = document.getElementById('uglymesh-sim-frame');
+          if (frame) {
+            frame.srcdoc = html;
+          }
+        })
+        .catch(function(err) {
+          console.error('Failed to load UglyMesh simulator:', err);
+        });
+    })();
+  </script>
+</div>
+<h2><strong>IPv6 First, but Not IPv6 Only</strong></h2>
+<p>A quick word about addressing.</p>
+<p>IPv6 sometimes gets avoided simply because IPv4 is more familiar, but IPv6 has several properties that make it particularly attractive for ad-hoc and zero-touch networking.</p>
+<p>UglyMesh therefore uses IPv6 as the foundation of its MANET control plane. Mesh-facing interfaces can communicate using IPv6 link-local addressing, while every node deterministically derives its own IPv6 ULA prefix for the local assets connected to it.</p>
+<p>For equipment that still requires IPv4, UglyMesh also derives a unique IPv4 LAN prefix from the node’s deterministic identity.</p>
+<p>The result is that a new node can generate its own addressing without asking a central authority:</p>
+<p><strong>node identity → ULA prefix → IPv6 LAN \+ deterministic IPv4 LAN</strong></p>
+<p>There is no spreadsheet of addresses to maintain and no central DHCP server responsible for assigning networks to routers.</p>
+<p><img src="../assets/ip_mesh.svg" alt="UglyMesh IP Addressing" style="max-width:100%; height:auto; border-radius:12px; margin: 16px 0; border: 1px solid var(--border); box-shadow: var(--shadow);" /></p>
+<h2><strong>Combining Multiple Links with B.A.T.M.A.N. Advanced</strong></h2>
+<p>Above the individual mesh links, UglyMesh uses <strong>B.A.T.M.A.N. Advanced (<a href="https://openwrt.org/docs/guide-user/network/wifi/mesh/batman"><code>batman-adv</code></a>)</strong>.</p>
+<p>Unlike a conventional IP routing daemon, batman-adv operates at Layer 2. From the perspective of software above it, the participating nodes behave roughly like ports on one distributed virtual Ethernet switch.</p>
+<p>This is particularly useful because a vehicle does not necessarily have only one communications interface.</p>
+<p>For example, an UglyMesh node might have:</p>
+<ul style="margin: 10px 0; padding-left: 20px; line-height: 1.7;">
+<li style="margin-bottom: 8px;">5 GHz Wi-Fi for high-bandwidth, relatively short-range links;</li>
+<li style="margin-bottom: 8px;">2.4 GHz Wi-Fi for longer-range connectivity;</li>
+<li style="margin-bottom: 8px;">Wi-Fi HaLow for lower-bandwidth, long-range connectivity;</li>
+<li style="margin-bottom: 8px;">Ethernet between physically connected systems;</li>
+<li style="margin-bottom: 8px;">or a tunnel transported over some other datalink.</li>
+</ul>
+<p>batman-adv can combine compatible underlying interfaces into a common Layer 2 mesh and select paths according to the available links and their metrics. That means two nearby vehicles may have their best path over 5 GHz, while a more distant node may ultimately be reachable through 2.4 GHz, HaLow, an intermediate vehicle, or some combination of links.</p>
+<p>The important abstraction is that software above batman-adv does not need to understand which physical radio currently carries a frame. Once batman-adv has assembled the participating links, it exposes a <code>bat0</code> interface that behaves much like a large distributed Layer 2 switch.</p>
+<p>We <em>could</em> stop there.</p>
+<p>But UglyMesh deliberately does not.</p>
+<h2><strong>Layer 3: Babel</strong></h2>
+<p>A giant Layer 2 domain is convenient, but we want every UglyMesh node to own its own IP networks and explicitly route between them.</p>
+<p>So on top of the batman-adv transport, UglyMesh runs the <a href="https://www.rfc-editor.org/info/rfc8966/"><strong>Babel routing protocol</strong></a>.</p>
+<p>At first glance this may look redundant: batman-adv already determines how traffic crosses the mesh, so why introduce another routing protocol?</p>
+<p>Because they solve two different problems.</p>
+<p><strong>batman-adv answers:</strong> <em>“How do I get an Ethernet frame to another mesh node?”</em></p>
+<p><strong>Babel answers:</strong> <em>“Which node owns the IP network I am trying to reach?”</em></p>
+<p>Every UglyMesh router advertises the IPv6 and IPv4 prefixes belonging to its local assets. Babel distributes those prefixes through the MANET and installs the appropriate routes on participating nodes.</p>
+<p>Babel is particularly well suited to this environment. It is a loop-avoiding distance-vector routing protocol based on distributed Bellman-Ford, with mechanisms for detecting neighbor reachability and link quality. Its feasibility mechanism draws on ideas pioneered by EIGRP, while its use of sequenced routes draws on DSDV.</p>
+<p>The practical result is much more interesting than the protocol history: Babel is designed to behave well when topology changes.</p>
+<p>If a vehicle disappears, a link fails, or another path becomes preferable, Babel updates the routing state and the affected nodes converge toward the new topology.</p>
+<p>It can carry both IPv6 and IPv4 routes in the same routing domain, which fits UglyMesh particularly well.</p>
+<p><strong>Most importantly, Babel makes network partitioning survivable: if the Layer 2 mesh splits, each resulting island remains an independently functioning routed network rather than losing access to centralized DHCP, DNS, or gateway services. Assets within each partition can continue communicating directly and executing the swarm mission autonomously until connectivity between partitions is restored.</strong></p>
+<h2><strong>Internet Access Is Just Another Route</strong></h2>
+<p>The same mechanism works for external connectivity.</p>
+<p>Suppose one vehicle has Starlink, cellular, Ethernet, or another WAN connection.</p>
+<p>That node can advertise a default route into Babel.</p>
+<p>Other UglyMesh nodes can then use it as their path to the outside world without being explicitly configured to know where the Internet gateway is located.</p>
+<p>If several nodes provide WAN connectivity, multiple default routes can be advertised and routing policy can determine which one is preferred.</p>
+<p>From the perspective of an application running on a remote vehicle, Internet access simply appears or disappears as routing changes.</p>
+<h2><strong>Distributed DNS: Finding Services Instead of Addresses</strong></h2>
+<p>Finally, we add one more ingredient.</p>
+<p>Humans — and applications — are much happier dealing with names than addresses.</p>
+<p>Every UglyMesh node therefore maintains its own DNS namespace:</p>
+<p><code>&lt;node-id&gt;.&lt;configured-domain&gt;</code></p>
+<p>Clients connected to that node receive names underneath that namespace:</p>
+<p><code>&lt;client&gt;.&lt;node-id&gt;.&lt;configured-domain&gt;</code></p>
+<p>For example:</p>
+<p><code>camera1.drone-03.manet</code></p>
+<p>or:</p>
+<p><code>autopilot.rover-07.manet</code></p>
+<p>The interesting part is discovering where those DNS zones live without maintaining a central DNS server.</p>
+<p>UglyMesh already learns about remote node prefixes through Babel, so it uses routing changes as its discovery mechanism.</p>
+<p>A small service watches the kernel routing table using:</p>
+<p><code>ip monitor route</code></p>
+<p>When Babel installs a newly discovered peer route, UglyMesh queries the peer using reverse DNS. The PTR response identifies the peer’s UglyMesh DNS namespace.</p>
+<p>UglyMesh can then install a conditional DNS forward for that namespace pointing toward the peer’s DNS server.</p>
+<p>Conceptually:</p>
+<p><code>Babel discovers peer → route appears → reverse DNS identifies peer → DNS forward is installed</code></p>
+<p>If <code>drone-01</code> later needs:</p>
+<p><code>camera1.drone-03.manet</code></p>
+<p>its local DNS resolver already knows that queries for the <code>drone-03.manet</code> zone should be forwarded to <code>drone-03</code>.</p>
+<p>No central DNS database is required. And because discovery follows routing, when nodes appear or disappear, the DNS view can follow the network topology.</p>
+<p>And as DNS updater is a simple script, you can extend it to support something application-level, like Zenoh Gossip links and run telemetry inside a swarm or a partition. The modern OpenWRT router is actually a good companion computer, but that is a topic for another article.</p>
+<h2><strong>The Whole Stack</strong></h2>
+<p>The resulting stack looks roughly like this:</p>
+<p><strong>Physical radios / Ethernet / tunnels</strong></p>
+<p>↓</p>
+<p><strong>802.11s and other Layer 2 transports</strong></p>
+<p>↓</p>
+<p><strong>batman-adv — distributed Layer 2 connectivity</strong></p>
+<p>↓</p>
+<p><strong>Babel — IPv4/IPv6 prefix routing</strong></p>
+<p>↓</p>
+<p><strong>UglyMesh DNS discovery — distributed naming</strong></p>
+<p>↓</p>
+<p><strong>Applications</strong></p>
+<p>Each layer has a deliberately narrow job. 802.11s establishes peer-to-peer Wi-Fi connectivity, batman-adv hides the complexity of multiple physical paths behind a common Layer 2 interface, Babel distributes the Layer 3 networks owned by each node, and UglyMesh adds deterministic addressing and decentralized DNS discovery. Applications simply get IP connectivity and human-readable service names.</p>
+<p>That is ultimately the design goal of UglyMesh: <strong>joining a MANET should feel much closer to plugging a device into Ethernet than configuring a routing protocol. Focus on your swarm intelligence, and let datalink just be a pipe.</strong></p>
+<p>What to read if you are interested in MANET-like networking?</p>
+<p><a href="https://datatracker.ietf.org/doc/draft-ietf-manet-inet-gap-analysis/">https://datatracker.ietf.org/doc/draft-ietf-manet-inet-gap-analysis/</a></p>
+<p><a href="https://www.nrl.navy.mil/Our-Work/Areas-of-Research/Information-Technology/NCS/OSPF-MANET/">https://www.nrl.navy.mil/Our-Work/Areas-of-Research/Information-Technology/NCS/OSPF-MANET/</a></p>
+        </div>
+      </article>
+    
+      </main>
+    </div>
+    <footer>
+      <div class="footer-inner">
+        <strong>Contact</strong>
+        <div class="contact-grid">
+          <div class="contact-item">
+            <div class="label">Email</div>
+            <a href="mailto:hello@uglydrone.com">hello@uglydrone.com</a>
+          </div>
+          <div class="contact-item">
+            <div class="label">X (Twitter)</div>
+            <a href="https://x.com/theuglydrone" target="_blank" rel="noopener noreferrer">@theuglydrone</a>
+          </div>
+          <div class="contact-item">
+            <div class="label">Address</div>
+            <div>Florida, United States of America</div>
+          </div>
+        </div>
+        <div style="color:var(--muted); font-size:.9rem; margin-top:6px">© <span id="year"></span> UglyDrone. All rights reserved.</div>
+      </div>
+      <script>
+        document.getElementById('year').textContent=new Date().getFullYear();
+        const root = document.documentElement;
+        const btn = document.getElementById('themeBtn');
+        const saved = localStorage.getItem('theme');
+        if(saved){ root.setAttribute('data-theme', saved); }
+        btn.addEventListener('click', () => {
+          const curr = root.getAttribute('data-theme') || 'auto';
+          const next = curr === 'dark' ? 'light' : (curr === 'light' ? 'auto' : 'dark');
+          root.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          btn.textContent = `Theme: ${next}`;
+        });
+        btn.textContent = `Theme: ${root.getAttribute('data-theme')}`;
+      </script>
+    </footer>
+  </body>
+</html>

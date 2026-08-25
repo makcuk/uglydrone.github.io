@@ -101,6 +101,14 @@ function extractPreview(body) {
 function markdownToHtml(md) {
   let html = md;
 
+  // 0. Extract and stash raw HTML blocks (div, iframe, script, etc.) to prevent HTML escaping
+  const rawHtmlBlocks = [];
+  html = html.replace(/(<(div|iframe|script)[\s\S]*?<\/\2>)/gi, (match) => {
+    const placeholder = `__RAW_HTML_${rawHtmlBlocks.length}__`;
+    rawHtmlBlocks.push(match);
+    return placeholder;
+  });
+
   // Escape HTML characters to avoid rendering issues with markup in code/text
   // But preserve comments like <!-- more -->
   html = html
@@ -209,7 +217,8 @@ function markdownToHtml(md) {
       trimmed.startsWith('<h2>') ||
       trimmed.startsWith('<h3>') ||
       trimmed.startsWith('<blockquote>') ||
-      trimmed.startsWith('__CODE_BLOCK_')
+      trimmed.startsWith('__CODE_BLOCK_') ||
+      trimmed.startsWith('__RAW_HTML_')
     ) {
       if (inList) {
         processedLines.push(`</${listType}>`);
@@ -235,12 +244,15 @@ function markdownToHtml(md) {
 
   let finalHtml = processedLines.join('\n');
 
-  // Restore stashed inline code and fenced code blocks
+  // Restore stashed inline code, fenced code blocks, and raw HTML blocks
   inlineCodes.forEach((code, idx) => {
     finalHtml = finalHtml.replace(new RegExp(`__INLINE_CODE_${idx}__`, 'g'), code);
   });
   codeBlocks.forEach((code, idx) => {
     finalHtml = finalHtml.replace(new RegExp(`__CODE_BLOCK_${idx}__`, 'g'), code);
+  });
+  rawHtmlBlocks.forEach((block, idx) => {
+    finalHtml = finalHtml.replace(new RegExp(`__RAW_HTML_${idx}__`, 'g'), block);
   });
 
   return finalHtml;
