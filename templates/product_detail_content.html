@@ -17,7 +17,7 @@
         <a href="https://www.ebay.com/itm/327255198036" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
           Order on eBay
         </a>
-        <a href="{{root}}assets/UglyDrone_PDU-12S_datasheet_DroneCAN.pdf" target="_blank" class="btn btn-secondary">
+        <a href="{{root}}assets/UglyDrone%20PDU-12S%20datasheet.pdf" target="_blank" class="btn btn-secondary">
           Download PDF Datasheet
         </a>
       </div>
@@ -225,7 +225,7 @@ PDU&gt;</code></pre>
   </section>
 
   <!-- DroneCAN Integration -->
-  <section aria-labelledby="sec-dronecan">
+  <section aria-labelledby="sec-dronecan" style="margin-bottom: 40px;">
     <h2 id="sec-dronecan" style="font-size: 1.8rem; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 16px;">DroneCAN Integration</h2>
     <p style="color: var(--muted); margin-bottom: 24px;">
       The PDU operates on a DroneCAN bus accepting hardpoint commands to trigger outputs. Once connected to a Flight Controller, check that the UglyDrone PDU is present on the bus using the DroneCAN GUI tool:
@@ -284,11 +284,155 @@ PDU&gt;</code></pre>
     <p style="color: var(--muted); margin-top: 24px;">
       After relays are defined, they can be used during mission planning or mapped to RC transmitter channels.
     </p>
-    
-    <div style="margin-top: 24px; padding: 16px; border-left: 4px solid var(--accent); background: var(--card); border-radius: 0 12px 12px 0;">
-      <p style="margin: 0; font-size: 0.95rem; line-height: 1.6; color: var(--muted);">
-        <strong>Note:</strong> The PDU also transmits real-time telemetry using standard <code>uavcan.equipment.power.CircuitStatus</code> DroneCAN messages. Check your flight controller software manual for compatibility.
-      </p>
+  </section>
+
+  <hr style="border: 0; border-top: 1px solid var(--border); margin: 40px 0;" />
+
+  <!-- Power Monitoring Section -->
+  <section aria-labelledby="sec-power-monitoring">
+    <h2 id="sec-power-monitoring" style="font-size: 1.8rem; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 16px;">Power Monitoring (BatteryInfo and CircuitStatus)</h2>
+    <p style="color: var(--muted); line-height: 1.7; margin-bottom: 14px;">
+      The PDU-12SPro reports its power rails on the DroneCAN bus in two ways, both twice a second:
+    </p>
+    <ul style="margin: 10px 0 16px 0; padding-left: 20px; line-height: 1.7; color: var(--muted);">
+      <li style="margin-bottom: 8px;"><code>uavcan.equipment.power.BatteryInfo</code> (message ID 1092) for the 48V battery bus. ArduPilot and PX4 read it without any script.</li>
+      <li style="margin-bottom: 8px;"><code>uavcan.equipment.power.CircuitStatus</code> (message ID 1091) for each of the three rails. ArduPilot reads these with its CircuitStatus Lua driver.</li>
+    </ul>
+    <p style="color: var(--muted); line-height: 1.7; margin-bottom: 20px;">
+      Either way, each monitored rail appears as a battery in the ground station, is recorded in the <code>BAT</code> log messages, and can trigger the battery failsafe on its voltage.
+    </p>
+
+    <div class="spec-table-container">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Circuit ID</th>
+            <th>Rail</th>
+            <th>Sensor</th>
+            <th>Error flags set by the PDU</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td>5V rail</td>
+            <td>INA219 (U9)</td>
+            <td>Overvoltage above 5.5 V, undervoltage below 4.5 V, overcurrent above 5.0 A</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td>12V rail</td>
+            <td>INA219 (U8)</td>
+            <td>Overvoltage above 13.2 V, undervoltage below 10.8 V, overcurrent above 5.0 A</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td>48V rail (battery bus)</td>
+            <td>INA228 (U10)</td>
+            <td>None</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
+    <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 28px;">
+      Error flag bits: <code>0x01</code> overvoltage, <code>0x02</code> undervoltage, <code>0x04</code> overcurrent. A rail whose sensor is offline is not broadcast at all.
+    </p>
+
+    <h3 style="font-size: 1.25rem; font-weight: 700; margin-top: 24px; margin-bottom: 12px;">Battery Bus with Built-in Support (BatteryInfo)</h3>
+    <p style="color: var(--muted); line-height: 1.7; margin-bottom: 14px;">
+      BatteryInfo carries the battery bus voltage and the current through the PDU. State of charge, state of health, capacity and temperature are reported as unknown, because the PDU cannot measure them.
+    </p>
+    <ul style="margin: 10px 0 16px 0; padding-left: 20px; line-height: 1.7; color: var(--muted);">
+      <li style="margin-bottom: 8px;"><strong>ArduPilot:</strong> enable DroneCAN on the CAN port the PDU is connected to (<code>CAN_P1_DRIVER = 1</code>, <code>CAN_D1_PROTOCOL = 1</code>), set <code>BATT_MONITOR = 8</code> (DroneCAN BatteryInfo) and reboot. <code>BATT_SERIAL_NUM = -1</code> accepts any battery ID; set it to the PDU's battery ID if another DroneCAN battery shares the bus. Tested on ArduPilot 4.7.3.</li>
+      <li style="margin-bottom: 8px;"><strong>PX4:</strong> set <code>UAVCAN_ENABLE = 2</code> and <code>UAVCAN_SUB_BAT = 1</code>, then reboot (from the PX4 documentation; not yet tested with the PDU).</li>
+      <li style="margin-bottom: 8px;"><strong>PDU console:</strong> <code>battinfo</code> shows the settings, <code>battinfo on|off</code> turns BatteryInfo on or off (default on), and <code>battinfo id N</code> sets the battery ID, 0 to 255 (default 0). Both are saved to Flash.</li>
+    </ul>
+    <p style="color: var(--muted); line-height: 1.7; margin-bottom: 28px;">
+      Use BatteryInfo for the battery bus on standard firmware. Add the CircuitStatus Lua driver below when you also want to monitor the 5V and 12V rails; in that case either leave circuit 3 out of the Lua mapping or map it to a different battery monitor than BatteryInfo.
+    </p>
+
+    <h3 style="font-size: 1.25rem; font-weight: 700; margin-top: 24px; margin-bottom: 12px;">Per-Rail Monitoring (CircuitStatus Lua Driver): Requirements</h3>
+    <ul style="margin: 10px 0 28px 0; padding-left: 20px; line-height: 1.7; color: var(--muted);">
+      <li style="margin-bottom: 8px;">PDU-12SPro (the DroneCAN model), visible on the bus as described in DroneCAN Integration above.</li>
+      <li style="margin-bottom: 8px;">A flight controller with a CAN port and Lua scripting. Scripting needs a board with 2 MB of flash and somewhere to store the script: a microSD card or onboard flash storage.</li>
+      <li style="margin-bottom: 8px;">ArduPilot 4.7 or newer. The driver was added to ArduPilot in August 2026 (pull request #33763) and is not yet part of a stable release. It only uses scripting functions that 4.7 already has, so download it from the master branch and install it as described below. Tested on ArduPilot 4.7.3 in December 2026.</li>
+    </ul>
+
+    <h3 style="font-size: 1.25rem; font-weight: 700; margin-top: 24px; margin-bottom: 12px;">Per-Rail Monitoring: Setup</h3>
+    <ol style="margin: 10px 0 20px 0; padding-left: 22px; line-height: 1.7; color: var(--muted);">
+      <li style="margin-bottom: 8px;">Connect the PDU to a CAN port of the flight controller and enable DroneCAN on that port: <code>CAN_P1_DRIVER = 1</code> and <code>CAN_D1_PROTOCOL = 1</code> (for the second port, <code>CAN_P2_DRIVER = 1</code>). Check that the PDU appears as node 88.</li>
+      <li style="margin-bottom: 8px;">Download <code>CircuitStatus.lua</code> from the ArduPilot repository (<code>libraries/AP_Scripting/drivers/</code> on the master branch) and copy it to the <code>APM/scripts</code> folder of the flight controller, with a card reader or over MAVFTP (Mission Planner: Config &gt; MAVFtp).</li>
+      <li style="margin-bottom: 8px;">Set <code>SCR_ENABLE = 1</code>, set <code>BATTn_MONITOR = 29</code> (Scripting) for each battery monitor the PDU will feed, and reboot.</li>
+      <li style="margin-bottom: 8px;">Refresh the parameters, set <code>DCS_NUM_CIRCUITS</code> to the number of rails to monitor (3 for all rails of one PDU), and reboot again. At boot the flight controller reports <code>"CircuitStatus: loaded 3 circuits"</code>.</li>
+      <li style="margin-bottom: 8px;">Refresh the parameters and map each circuit to a battery monitor with <code>DCSx_CIRCUIT_ID</code> and <code>DCSx_BATT_IDX</code> (example below). These take effect without a reboot.</li>
+      <li style="margin-bottom: 8px;">Set the battery failsafe on the monitor that carries the battery bus (<code>BATT_LOW_VOLT</code>, <code>BATT_CRT_VOLT</code> and their actions), as for any other battery monitor.</li>
+    </ol>
+
+    <p style="color: var(--muted); line-height: 1.7; margin-bottom: 12px;">
+      Example: all three rails, with the battery bus as the primary battery.
+    </p>
+    <div class="spec-table-container">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Value</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>SCR_ENABLE</code></td>
+            <td><code>1</code></td>
+            <td>Lua scripting on</td>
+          </tr>
+          <tr>
+            <td><code>BATT_MONITOR</code>, <code>BATT2_MONITOR</code>, <code>BATT3_MONITOR</code></td>
+            <td><code>29</code></td>
+            <td>Battery monitors 1 to 3 are fed by a script</td>
+          </tr>
+          <tr>
+            <td><code>DCS_NUM_CIRCUITS</code></td>
+            <td><code>3</code></td>
+            <td>Three circuit mappings</td>
+          </tr>
+          <tr>
+            <td><code>DCS1_CIRCUIT_ID</code> / <code>DCS1_BATT_IDX</code></td>
+            <td><code>3 / 1</code></td>
+            <td>48V battery bus as BATT (used by the battery failsafe)</td>
+          </tr>
+          <tr>
+            <td><code>DCS2_CIRCUIT_ID</code> / <code>DCS2_BATT_IDX</code></td>
+            <td><code>2 / 2</code></td>
+            <td>12V rail as BATT2</td>
+          </tr>
+          <tr>
+            <td><code>DCS3_CIRCUIT_ID</code> / <code>DCS3_BATT_IDX</code></td>
+            <td><code>1 / 3</code></td>
+            <td>5V rail as BATT3</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="color: var(--muted); line-height: 1.7; margin-bottom: 28px;">
+      If the aircraft already has a primary battery monitor, such as a power module that measures the motor current, keep it as BATT and map the PDU rails to BATT2 and up instead.
+    </p>
+
+    <h3 style="font-size: 1.25rem; font-weight: 700; margin-top: 24px; margin-bottom: 12px;">Checking It</h3>
+    <ul style="margin: 10px 0 28px 0; padding-left: 20px; line-height: 1.7; color: var(--muted);">
+      <li style="margin-bottom: 8px;">The ground station shows one battery per mapped rail (MAVLink <code>BATTERY_STATUS</code>), and the log has one <code>BAT</code> instance per rail.</li>
+      <li style="margin-bottom: 8px;">When the PDU sets an error flag, the flight controller sends a warning such as <code>"CircuitStatus: circuit 2 error 0x02"</code> (12V rail undervoltage).</li>
+      <li style="margin-bottom: 8px;"><code>"CircuitStatus: BATT2_MONITOR must be 29"</code> means a mapped battery monitor is not set to Scripting.</li>
+      <li style="margin-bottom: 8px;">If the PDU stops sending a rail for 5 seconds, that battery monitor becomes unhealthy and arming is refused (<code>"Battery 1 unhealthy"</code>). In flight the ground station only gets a warning such as <code>"Battery 1 is missing, last: 29.12V"</code>; no failsafe action runs.</li>
+    </ul>
+
+    <h3 style="font-size: 1.25rem; font-weight: 700; margin-top: 24px; margin-bottom: 12px;">Notes and Limitations</h3>
+    <ul style="margin: 10px 0 0 0; padding-left: 20px; line-height: 1.7; color: var(--muted);">
+      <li style="margin-bottom: 8px;">If the CAN link to the PDU fails in flight, the battery monitor keeps showing the last voltage it received and the battery failsafe can no longer trigger on it. Where the battery failsafe matters, keep a second voltage source as well, such as ESC telemetry or an analog voltage sensor.</li>
+      <li style="margin-bottom: 8px;">The current reported for the battery bus (circuit 3 and BatteryInfo) is the current that flows through the PDU. Motor current that bypasses the PDU is not included, so use voltage thresholds for the battery failsafe, not consumed capacity.</li>
+      <li style="margin-bottom: 8px;">The driver matches messages by circuit ID only, whichever node sends them. Circuit IDs 1 to 3 are fixed in the PDU firmware, so one PDU per CAN bus can be monitored, and no other device on that bus may send CircuitStatus with IDs 1 to 3 (DroneCAN servos that report CircuitStatus use their servo number as the circuit ID).</li>
+      <li style="margin-bottom: 8px;">ArduPilot 4.7 reports every battery as unhealthy to the ground station as soon as any one battery monitor is unhealthy (ArduPilot master reports each battery separately since August 2026). Do not configure a battery monitor that receives no data, for example <code>BATT_MONITOR = 8</code> with <code>battinfo off</code>.</li>
+      <li style="margin-bottom: 8px;">Firmware built from ArduPilot master can also log every CircuitStatus message as <code>CSCU</code> log records (pull request #32804). Standard builds leave this out; enable <code>"LogCircuitStatus_DroneCAN"</code> on the custom firmware server.</li>
+    </ul>
   </section>
 </article>
