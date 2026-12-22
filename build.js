@@ -606,11 +606,11 @@ console.log('Successfully compiled products/uglydrone-pdu-12s.html');
 
 const tilardisUavContent = fs.readFileSync(TILARDIS_UAV_CONTENT_PATH, 'utf-8');
 const compiledTilardisUav = applyLayout(layoutTemplate, {
-  title: 'Tilardis UAV — Modular 3D-Printed UAV (Draft)',
+  title: 'Tilardis UAV — Modular 3D-Printed UAV',
   content: tilardisUavContent,
   root: '../',
   meta_tags: generateMetaTags({
-    title: 'Tilardis UAV — Modular 3D-Printed UAV (Draft)',
+    title: 'Tilardis UAV — Modular 3D-Printed UAV',
     description: 'Modular UAV with 3D-printed parts supporting pneumatic catapult launch or wheeled landing gear, 2.3 m wingspan, 7 kg payload, MANET datalink, and Edge AI vision.',
     url: 'products/tilardis-uav.html',
     imageUrl: 'assets/images/tilardis-uav/preview.png',

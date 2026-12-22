@@ -4,10 +4,7 @@
   <!-- Hero Section -->
   <div class="product-hero" style="margin-bottom: 32px;">
     <div class="product-hero-info">
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-        <span class="product-tag">Modular UAV</span>
-        <span class="product-tag" style="background: rgba(245, 158, 11, 0.14); color: #d97706;">Draft</span>
-      </div>
+      <span class="product-tag">Modular UAV</span>
       <h1 id="product-title" style="font-size: clamp(28px, 4vw, 42px); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 10px 0;">Tilardis UAV</h1>
       <p style="font-size: 1.1rem; line-height: 1.6; color: var(--muted); margin: 0 0 14px 0;">
         Tilardis UAV is a modular fixed-wing unmanned aerial vehicle built from 3D-printed structural parts, engineered for rapid field assembly, straightforward repair, and multi-role payload integration.
@@ -22,9 +19,6 @@
         </a>
         <a href="#sec-specs" class="btn btn-secondary">
           Specifications
-        </a>
-        <a href="{{root}}assets/models/tilardis-uav.stl" download="Tilardis-UAV.stl" class="btn btn-secondary">
-          Download STL
         </a>
       </div>
     </div>
@@ -309,7 +303,7 @@
       },
       (err) => {
         console.error('Failed to load STL model:', err);
-        loadingText.textContent = 'Unable to load 3D model. You can still download the STL file above.';
+        loadingText.textContent = 'Unable to load 3D model in this browser.';
         loadingBar.parentElement.style.display = 'none';
       }
     );
