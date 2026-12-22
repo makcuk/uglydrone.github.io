@@ -613,7 +613,7 @@ const compiledTilardisUav = applyLayout(layoutTemplate, {
     title: 'Tilardis UAV — Modular 3D-Printed UAV',
     description: 'Modular UAV with 3D-printed parts supporting pneumatic catapult launch or wheeled landing gear, 2.3 m wingspan, 7 kg payload, MANET datalink, and Edge AI vision.',
     url: 'products/tilardis-uav.html',
-    imageUrl: 'assets/images/tilardis-uav/preview.png',
+    imageUrl: 'assets/images/tilardis-uav/tilardis-uav.png',
     type: 'website'
   }),
   activeProducts: 'active'
