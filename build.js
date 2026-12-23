@@ -9,7 +9,6 @@ const LAYOUT_PATH = path.join(TEMPLATES_DIR, 'layout.html');
 const ABOUT_CONTENT_PATH = path.join(TEMPLATES_DIR, 'about_content.html');
 const PRODUCTS_CONTENT_PATH = path.join(TEMPLATES_DIR, 'products_content.html');
 const PRODUCT_DETAIL_CONTENT_PATH = path.join(TEMPLATES_DIR, 'product_detail_content.html');
-const TILARDIS_UAV_CONTENT_PATH = path.join(TEMPLATES_DIR, 'tilardis_uav_content.html');
 const INDEX_OUTPUT_PATH = path.join(WORKSPACE_DIR, 'index.html');
 const ABOUT_OUTPUT_PATH = path.join(WORKSPACE_DIR, 'about.html');
 const PRODUCTS_OUTPUT_PATH = path.join(WORKSPACE_DIR, 'products.html');
@@ -32,10 +31,6 @@ if (!fs.existsSync(PRODUCTS_CONTENT_PATH)) {
 }
 if (!fs.existsSync(PRODUCT_DETAIL_CONTENT_PATH)) {
   console.error(`Product detail content not found at ${PRODUCT_DETAIL_CONTENT_PATH}`);
-  process.exit(1);
-}
-if (!fs.existsSync(TILARDIS_UAV_CONTENT_PATH)) {
-  console.error(`Tilardis UAV content not found at ${TILARDIS_UAV_CONTENT_PATH}`);
   process.exit(1);
 }
 
@@ -603,22 +598,5 @@ const compiledProductDetail = applyLayout(layoutTemplate, {
 });
 fs.writeFileSync(path.join(PRODUCTS_DIR, 'uglydrone-pdu-12s.html'), compiledProductDetail);
 console.log('Successfully compiled products/uglydrone-pdu-12s.html');
-
-const tilardisUavContent = fs.readFileSync(TILARDIS_UAV_CONTENT_PATH, 'utf-8');
-const compiledTilardisUav = applyLayout(layoutTemplate, {
-  title: 'Tilardis UAV — Modular 3D-Printed UAV',
-  content: tilardisUavContent,
-  root: '../',
-  meta_tags: generateMetaTags({
-    title: 'Tilardis UAV — Modular 3D-Printed UAV',
-    description: 'Modular UAV with 3D-printed parts supporting pneumatic catapult launch or wheeled landing gear, 2.3 m wingspan, 7 kg payload, MANET datalink, and Edge AI vision.',
-    url: 'products/tilardis-uav.html',
-    imageUrl: 'assets/images/tilardis-uav/tilardis-uav.png',
-    type: 'website'
-  }),
-  activeProducts: 'active'
-});
-fs.writeFileSync(path.join(PRODUCTS_DIR, 'tilardis-uav.html'), compiledTilardisUav);
-console.log('Successfully compiled products/tilardis-uav.html');
 
 console.log('Static site generation complete!');
